@@ -1,7 +1,8 @@
 # GPU Batch Image Enhancement & Edge Detection (CUDA + NPP)
 
 A CUDA at Scale independent project. One run of the program takes **hundreds
-of images** (real USC-SIPI photos plus generated low-contrast scenes) and
+of images** (generated low-contrast scenes, optionally plus real USC-SIPI
+photos) and
 passes each one through a three-stage GPU pipeline. Work is spread across
 several CUDA streams so the copies for one image overlap with the kernels for
 another.
@@ -122,8 +123,9 @@ Example: `bin/batch_image_pipeline --input data/input --output output --streams 
   (fixed seed). Each mixes gradients, textures, shapes and noise, squeezed
   into a 30–70-level intensity band, so equalization clearly helps.
 
-Together that is about 340 images in one execution, covering both "many small
-images" and "some large images".
+The recorded lab run processed the 200 synthetic images in one execution.
+With SIPI included, a run covers about 340 images, both "many small images"
+and "some large images".
 
 ## Proof of execution
 
@@ -136,19 +138,32 @@ After `./run.sh` in the lab, `output/` contains:
 | `output/contact_sheet.png` | Sampled rows of *input \| equalized \| edges* from across the batch |
 | `output/equalized/*.pgm`, `output/edges/*.pgm` | Every output image |
 
-### Results
-
-> Fill in from `output/run_console.log` after running in the lab.
+### Results (Coursera lab run, 2026-11-27)
 
 | Metric | Value |
 |---|---|
-| GPU | _e.g. Tesla T4_ |
-| Images in one run | _N_ |
-| Total megapixels | _..._ |
-| GPU throughput (4 streams) | _... images/s, ... MP/s_ |
-| Streams 1 / 2 / 4 / 8 | _... / ... / ... / ... ms_ |
-| CPU verification | _10/10 bit-exact_ |
-| Mean std-dev before → after equalization | _from run_log.csv_ |
+| GPU | NVIDIA L4 (compute 8.9, 58 SMs, 22 GiB), CUDA 11.3, NPP 11.3.3 |
+| Images in one run | 200 (256×256, 13.11 megapixels total) |
+| GPU time for the whole batch (4 streams) | 91.7 ms → 2,181 images/s, 142.9 MP/s |
+| Streams 1 / 2 / 4 / 8 | 94.5 / 92.3 / 90.5 / 93.1 ms |
+| CPU verification | 10/10 images bit-exact (max difference 0 for equalization and Sobel) |
+| One-off GPU setup (allocations, streams) | 123.2 ms |
+
+The full console output is in [output/run_console.log](output/run_console.log).
+That run used the 200 synthetic images; the SIPI download is optional and
+adds larger real photos.
+
+**Interpreting the stream results.** The four stream counts differ by only
+about 4%. Each 256×256 image is small: its kernels take microseconds and
+use only a small part of the L4's 58 SMs. So the batch time is dominated by
+per-image fixed costs: copying into pinned buffers and copying results out
+on the host, plus about 10 kernel/NPP launches and 5 transfers per image.
+Extra streams can only overlap GPU work that is already tiny. Eight streams
+were slightly slower than four, because of more host bookkeeping and
+contention for the copy engines. Faster small-image throughput would need
+batching: packing many images into one buffer and processing them with one
+launch per stage, which cuts launch overhead roughly 200×. Streams pay off
+more on large images, where each kernel keeps the GPU busy.
 
 ## Lessons learned and challenges
 
@@ -174,8 +189,8 @@ After `./run.sh` in the lab, `output/` contains:
 - **Mixed image sizes.** SIPI images vary in size by about 80×. Buffers are
   sized once for the largest image, and pitched allocations keep rows
   aligned. This trades some memory for no reallocations in the hot loop.
-- **Diminishing returns from more streams.** With small 256×256 images, each
-  kernel uses only a fraction of the GPU, so extra streams mainly hide
-  launch and copy latency. The scaling run in `run_console.log` shows where
-  it levels off. The next step would be batching several small images into
-  one launch.
+- **Streams are not a free speed-up.** I expected more streams to scale
+  throughput. The measurements (94.5 → 90.5 ms going from 1 to 4 streams, then
+  93.1 ms at 8) showed that for small images the pipeline is limited by
+  launch overhead and host-side work, not by GPU compute. The next step
+  would be batching many small images into one launch per stage.
