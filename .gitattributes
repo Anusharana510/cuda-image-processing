@@ -1,0 +1,5 @@
+*.pgm binary
+*.ppm binary
+*.png binary
+*.gz binary
+*.sh text eol=lf
