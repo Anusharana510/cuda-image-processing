@@ -129,14 +129,20 @@ and "some large images".
 
 ## Proof of execution
 
-After `./run.sh` in the lab, `output/` contains:
+These files come from the run on the Coursera lab's NVIDIA L4 and are
+committed in `output/`:
 
 | Artifact | What it shows |
 |---|---|
-| `output/run_console.log` | GPU name/driver, the number of images loaded in a single execution, throughput, the bit-exact CPU verification result, and the 1/2/4/8-stream scaling runs |
-| `output/run_log.csv` | One row per image: size, mean/std before and after equalization, edge pixel count and fraction, per-stream latency |
-| `output/contact_sheet.png` | Sampled rows of *input \| equalized \| edges* from across the batch |
-| `output/equalized/*.pgm`, `output/edges/*.pgm` | Every output image |
+| [output/run_console.log](output/run_console.log) | GPU name/driver, the 200 images loaded in a single execution, throughput, the bit-exact CPU verification result, and the 1/2/4/8-stream scaling runs |
+| [output/run_log.csv](output/run_log.csv) | One row for each of the 200 images: size, mean/std before and after equalization, edge pixel count and fraction, per-stream latency |
+| [output/contact_sheet.png](output/contact_sheet.png) | 8 rows sampled across the batch: *input \| equalized \| edges* |
+| `output/samples/before/`, `after_equalized/`, `after_edges/` | 20 full-resolution before/after PGM sets |
+
+`bash run.sh` writes every output image to `output/equalized/` and
+`output/edges/`. Only the samples above are committed, to keep the repo small.
+
+![Contact sheet: input | equalized | edges](output/contact_sheet.png)
 
 ### Results (Coursera lab run, 2026-11-27)
 

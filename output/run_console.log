@@ -1,0 +1,33 @@
+== Run started 2026-11-27T15:53:51Z on 6e49d1ee23f4 ==
+name, driver_version, memory.total [MiB]
+NVIDIA L4, 560.28.03, 23034 MiB
+
+== Main run: all images, 4 streams, CPU verification of 10 ==
+GPU: NVIDIA L4 (compute 8.9, 58 SMs, 22.1 GiB)
+CUDA runtime 11.3, NPP 11.3.3
+Loaded 200 images (13.11 megapixels, largest 256x256) from data/input in 84.2 ms
+Pipeline: streams=4 blur=5 edge-threshold=64
+GPU setup (allocations, streams) 123.2 ms
+GPU processed 200 images in 91.7 ms: 2180.9 images/s, 142.9 megapixels/s
+Wrote 200 equalized + 200 edge images to output, log output/run_log.csv (64.4 ms)
+  verify synthetic_0000               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0001               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0002               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0003               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0004               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0005               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0006               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0007               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0008               equalize maxdiff=0 sobel maxdiff=0 OK
+  verify synthetic_0009               equalize maxdiff=0 sobel maxdiff=0 OK
+Verification: 10/10 images match the CPU reference (CPU equalize+sobel took 3.8 ms)
+
+== Stream scaling experiment (outputs discarded) ==
+-- streams=1
+GPU processed 200 images in 94.5 ms: 2116.6 images/s, 138.7 megapixels/s
+-- streams=2
+GPU processed 200 images in 92.3 ms: 2167.6 images/s, 142.1 megapixels/s
+-- streams=4
+GPU processed 200 images in 90.5 ms: 2210.7 images/s, 144.9 megapixels/s
+-- streams=8
+GPU processed 200 images in 93.1 ms: 2149.3 images/s, 140.9 megapixels/s
